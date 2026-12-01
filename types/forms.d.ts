@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.0+sha-bf111c4
+ * @license Angular v22.3.0+sha-a6b5736
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -1076,7 +1076,7 @@ type ɵFormArrayRawValue<T extends AbstractControl<any>> = ɵTypedOrUntyped<T, A
  * the `FormArray` directly, as that result in strange and unexpected behavior such
  * as broken change detection.
  *
- * @see [FormArray: Dynamic, Homogenous Collections](guide/forms/typed-forms#formarray-dynamic-homogenous-collections)
+ * @see [FormArray: Dynamic, Homogeneous Collections](guide/forms/typed-forms#formarray-dynamic-homogeneous-collections)
  * @see [Creating dynamic forms](guide/forms/reactive-forms#creating-dynamic-forms)
  *
  * @publicApi
