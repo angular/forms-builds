@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.0+sha-ef7ae1f
+ * @license Angular v22.4.0-next.0+sha-9f81786
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -850,7 +850,7 @@ function getNativeControlValue(element, currentValue, validityMonitor) {
       }
       break;
   }
-  if (element.tagName === 'INPUT' && element.type === 'text') {
+  if (element.tagName === 'INPUT' && element.type === 'text' || isSelect(element) && !element.multiple) {
     modelValue ??= untracked(currentValue);
     if (typeof modelValue === 'number' || modelValue === null) {
       if (element.value === '') {
@@ -858,7 +858,7 @@ function getNativeControlValue(element, currentValue, validityMonitor) {
           value: null
         };
       }
-      const parsed = Number(element.value);
+      const parsed = element.value.trim() === '' ? NaN : Number(element.value);
       if (Number.isNaN(parsed)) {
         return {
           error: new NativeInputParseError()
@@ -904,13 +904,13 @@ function setNativeControlValue(element, value) {
         return;
       }
   }
-  if (element.tagName === 'INPUT' && element.type === 'text') {
+  if (element.tagName === 'INPUT' && element.type === 'text' || isSelect(element) && !element.multiple) {
     if (typeof value === 'number') {
       element.value = isNaN(value) ? '' : String(value);
       return;
     }
     if (value === null) {
-      if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+      if (typeof ngDevMode !== 'undefined' && ngDevMode && isInput(element)) {
         console.warn(_formatRuntimeError(1921, `The text input ${element.name} received a null value. Text inputs should use empty strings to represent null values. ` + ` The input's value will be set to an empty string instead.`));
       }
       element.value = '';
@@ -928,6 +928,9 @@ function setNativeNumberControlValue(element, value) {
 }
 function isInput(element) {
   return element.tagName === 'INPUT';
+}
+function isSelect(element) {
+  return element.tagName === 'SELECT';
 }
 function inputRequiresValidityTracking(input) {
   return input.type === 'date' || input.type === 'datetime-local' || input.type === 'month' || input.type === 'time' || input.type === 'week';
@@ -1112,12 +1115,12 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
     validityMonitor.watchValidity(parent.destroyRef, input, () => parser.setRawValue(undefined));
   }
   parent.registerAsBinding();
-  if (input.tagName === 'SELECT') {
+  if (isSelect(input)) {
     observeSelectMutations(input, () => {
       if (!updateMode) {
         return;
       }
-      input.value = parent.state().controlValue();
+      setNativeControlValue(input, parent.state().controlValue());
     }, parent.destroyRef);
   }
   const bindings = createBindings();
@@ -1146,7 +1149,7 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
 class InputValidityMonitor {
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: InputValidityMonitor,
     deps: [],
@@ -1154,7 +1157,7 @@ class InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: InputValidityMonitor,
     providedIn: 'root',
@@ -1163,7 +1166,7 @@ class InputValidityMonitor {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.0+sha-ef7ae1f",
+  version: "22.4.0-next.0+sha-9f81786",
   ngImport: i0,
   type: InputValidityMonitor,
   decorators: [{
@@ -1229,7 +1232,7 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: AnimationInputValidityMonitor,
     deps: null,
@@ -1237,14 +1240,14 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: AnimationInputValidityMonitor
   });
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.0+sha-ef7ae1f",
+  version: "22.4.0-next.0+sha-9f81786",
   ngImport: i0,
   type: AnimationInputValidityMonitor,
   decorators: [{
@@ -1430,7 +1433,7 @@ class FormField {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: FormField,
     deps: [],
@@ -1438,7 +1441,7 @@ class FormField {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     type: FormField,
     isStandalone: true,
     selector: "[formField]",
@@ -1472,7 +1475,7 @@ class FormField {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.0+sha-ef7ae1f",
+  version: "22.4.0-next.0+sha-9f81786",
   ngImport: i0,
   type: FormField,
   decorators: [{
@@ -1525,7 +1528,7 @@ class FormRoot {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     ngImport: i0,
     type: FormRoot,
     deps: [],
@@ -1533,7 +1536,7 @@ class FormRoot {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.0+sha-ef7ae1f",
+    version: "22.4.0-next.0+sha-9f81786",
     type: FormRoot,
     isStandalone: true,
     selector: "form[formRoot]",
@@ -1559,7 +1562,7 @@ class FormRoot {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.0+sha-ef7ae1f",
+  version: "22.4.0-next.0+sha-9f81786",
   ngImport: i0,
   type: FormRoot,
   decorators: [{
