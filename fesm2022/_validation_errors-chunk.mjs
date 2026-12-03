@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.0+sha-beb8c43
+ * @license Angular v22.4.0-next.0+sha-b843aac
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -788,13 +788,26 @@ function normalizeErrors(error) {
   }
   return [error];
 }
+const AUTO_ASSIGNED_FIELD_TREE = Symbol(typeof ngDevMode !== 'undefined' && ngDevMode ? 'AUTO_ASSIGNED_FIELD_TREE' : '');
+function attachFieldTree(error, fieldTree) {
+  if (!error.fieldTree) {
+    error.fieldTree = fieldTree;
+    if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+      Object.defineProperty(error, AUTO_ASSIGNED_FIELD_TREE, {
+        value: true
+      });
+    }
+  } else if (typeof ngDevMode !== 'undefined' && ngDevMode && error[AUTO_ASSIGNED_FIELD_TREE] && error.fieldTree !== fieldTree) {
+    throw new Error('Attempting to assign different field trees to the same error object. ' + 'This can happen if the same object is returned by different validation functions.');
+  }
+}
 function addDefaultField(errors, fieldTree) {
   if (isArray(errors)) {
     for (const error of errors) {
-      error.fieldTree ??= fieldTree;
+      attachFieldTree(error, fieldTree);
     }
   } else if (errors) {
-    errors.fieldTree ??= fieldTree;
+    attachFieldTree(errors, fieldTree);
   }
   return errors;
 }
