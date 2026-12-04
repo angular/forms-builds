@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.2+sha-2226d45
+ * @license Angular v22.3.2+sha-f597a1b
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -3443,8 +3443,10 @@ declare abstract class NgControl extends AbstractControlDirective {
      */
     valueAccessor: ControlValueAccessor | null;
     protected isCustomControlBased: boolean;
+    private customControlHost?;
     private userOnReset?;
     private resetSubscription?;
+    private subscribeToReset;
     private isNativeFormElement;
     /**
      * Raw `ControlValueAccessor`s retrieved from DI.
