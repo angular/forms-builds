@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.3+sha-c522e6a
+ * @license Angular v22.3.3+sha-2cf0d97
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -49,9 +49,15 @@ interface MetadataReducer<TAcc, TItem> {
 declare const MetadataReducer: {
     /** Creates a reducer that accumulates a list of its individual item values. */
     readonly list: <TItem>() => MetadataReducer<TItem[], TItem | undefined>;
-    /** Creates a reducer that accumulates the min of its individual item values. */
+    /**
+     * Creates a reducer that accumulates the min of its individual item values. `NaN` and invalid
+     * dates are ignored.
+     */
     readonly min: <T extends Date | number>() => MetadataReducer<T | undefined, T | undefined>;
-    /** Creates a reducer that accumulates a the max of its individual item values. */
+    /**
+     * Creates a reducer that accumulates the max of its individual item values. `NaN` and invalid
+     * dates are ignored.
+     */
     readonly max: <T extends Date | number>() => MetadataReducer<T | undefined, T | undefined>;
     /** Creates a reducer that logically or's its accumulated value with each individual item value. */
     readonly or: () => MetadataReducer<boolean, boolean>;

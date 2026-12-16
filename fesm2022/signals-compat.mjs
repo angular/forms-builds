@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.3+sha-c522e6a
+ * @license Angular v22.3.3+sha-2cf0d97
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -7,7 +7,7 @@
 import { FieldNode, getInjectorFromOptions, FieldNodeState, FieldNodeStructure, calculateValidationSelfStatus, extractNestedReactiveErrors, BasicFieldAdapter, form, normalizeFormArgs, isArray, isObject, signalErrorsToValidationErrors } from './_validation_errors-chunk.mjs';
 export { CompatValidationError } from './_validation_errors-chunk.mjs';
 import { linkedSignal, untracked, runInInjectionContext, computed, signal, ɵRuntimeError as _RuntimeError, EventEmitter, inject, Injector, effect } from '@angular/core';
-import { Validators, AbstractControl, ValueChangeEvent, StatusChangeEvent, TouchedChangeEvent, PristineChangeEvent, FormResetEvent } from '@angular/forms';
+import { Validators, AbstractControl, ValueChangeEvent, StatusChangeEvent, TouchedChangeEvent, ɵupdateParentTouched as _updateParentTouched, PristineChangeEvent, ɵupdateParentPristine as _updateParentPristine, FormResetEvent } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReplaySubject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -367,6 +367,8 @@ class SignalFormControl extends AbstractControl {
   onDisabledChangeCallbacks = [];
   valueChanges = new EventEmitter();
   statusChanges = new EventEmitter();
+  lastNotifiedTouched = false;
+  lastNotifiedDirty = false;
   constructor(value, schemaOrOptions, options) {
     super(null, null);
     const [model, schema, opts] = normalizeFormArgs([signal(value), schemaOrOptions, options]);
@@ -418,30 +420,42 @@ class SignalFormControl extends AbstractControl {
     effect(() => {
       const isTouched = this.fieldState.touched();
       this.emitControlEvent(new TouchedChangeEvent(isTouched, this));
+      if (isTouched === this.lastNotifiedTouched) {
+        return;
+      }
+      this.lastNotifiedTouched = isTouched;
       const parent = this.parent;
       if (!parent) {
         return;
       }
-      if (!isTouched) {
-        parent.markAsUntouched();
-      } else {
-        parent.markAsTouched();
-      }
+      untracked(() => {
+        if (!isTouched) {
+          _updateParentTouched(this);
+        } else {
+          parent.markAsTouched();
+        }
+      });
     }, {
       injector
     });
     effect(() => {
       const isDirty = this.fieldState.dirty();
       this.emitControlEvent(new PristineChangeEvent(!isDirty, this));
+      if (isDirty === this.lastNotifiedDirty) {
+        return;
+      }
+      this.lastNotifiedDirty = isDirty;
       const parent = this.parent;
       if (!parent) {
         return;
       }
-      if (isDirty) {
-        parent.markAsDirty();
-      } else {
-        parent.markAsPristine();
-      }
+      untracked(() => {
+        if (isDirty) {
+          parent.markAsDirty();
+        } else {
+          _updateParentPristine(this);
+        }
+      });
     }, {
       injector
     });
@@ -504,6 +518,8 @@ class SignalFormControl extends AbstractControl {
     }
     const resetValue = value ?? this.initialValue;
     this.fieldState.reset(resetValue);
+    this.markAsPristine(options);
+    this.markAsUntouched(options);
     if (value !== undefined) {
       this.updateValue(value, options);
     } else if (!options?.onlySelf) {
@@ -598,19 +614,23 @@ class SignalFormControl extends AbstractControl {
   }
   markAsTouched(opts) {
     this.fieldState.markAsTouched();
+    this.lastNotifiedTouched = untracked(this.fieldState.touched);
     this.propagateToParent(opts, parent => parent.markAsTouched(opts));
   }
   markAsDirty(opts) {
     this.fieldState.markAsDirty();
+    this.lastNotifiedDirty = untracked(this.fieldState.dirty);
     this.propagateToParent(opts, parent => parent.markAsDirty(opts));
   }
   markAsPristine(opts) {
     this.fieldState.markAsPristine();
-    this.propagateToParent(opts, parent => parent.markAsPristine(opts));
+    this.lastNotifiedDirty = untracked(this.fieldState.dirty);
+    this.propagateToParent(opts, () => untracked(() => _updateParentPristine(this)));
   }
   markAsUntouched(opts) {
     this.fieldState.markAsUntouched();
-    this.propagateToParent(opts, parent => parent.markAsUntouched(opts));
+    this.lastNotifiedTouched = untracked(this.fieldState.touched);
+    this.propagateToParent(opts, () => untracked(() => _updateParentTouched(this)));
   }
   setParent(parent) {
     super.setParent(parent);

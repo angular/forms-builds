@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.3+sha-c522e6a
+ * @license Angular v22.3.3+sha-2cf0d97
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -574,10 +574,10 @@ const MetadataReducer = {
   min() {
     return {
       reduce: (acc, item) => {
-        if (acc === undefined || item === undefined) {
-          return acc ?? item;
+        if (item === undefined || Number.isNaN(Number(item))) {
+          return acc;
         }
-        return item < acc ? item : acc;
+        return acc === undefined || item < acc ? item : acc;
       },
       getInitial: () => undefined
     };
@@ -585,10 +585,10 @@ const MetadataReducer = {
   max() {
     return {
       reduce: (acc, item) => {
-        if (acc === undefined || item === undefined) {
-          return acc ?? item;
+        if (item === undefined || Number.isNaN(Number(item))) {
+          return acc;
         }
-        return item > acc ? item : acc;
+        return acc === undefined || item > acc ? item : acc;
       },
       getInitial: () => undefined
     };
