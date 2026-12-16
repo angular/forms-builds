@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.1+sha-3a20f40
+ * @license Angular v22.4.0-next.1+sha-a0d3579
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -263,6 +263,12 @@ declare class SignalFormControl<T> extends AbstractControl {
     private readonly onDisabledChangeCallbacks;
     readonly valueChanges: EventEmitter<T>;
     readonly statusChanges: EventEmitter<FormControlStatus>;
+    /**
+     * The `touched` and `dirty` state already handled for the parent, either propagated or skipped
+     * with `onlySelf`. The effects only propagate changes that differ from it.
+     */
+    private lastNotifiedTouched;
+    private lastNotifiedDirty;
     constructor(value: T);
     constructor(value: T, schema: SchemaOrSchemaFn<T>);
     constructor(value: T, options: FormOptions<T>);
