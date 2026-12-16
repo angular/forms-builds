@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.1+sha-5b16d21
+ * @license Angular v22.4.0-next.1+sha-0082419
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -1846,7 +1846,7 @@ function applyWhenValue(path, predicate, schema) {
     value
   }) => predicate(value()), schema);
 }
-async function submit(form, options) {
+async function submit(form, options, submitEvent) {
   const node = untracked(form);
   if (untracked(node.submitState.submitting)) {
     return false;
@@ -1867,13 +1867,17 @@ async function submit(form, options) {
   const onInvalid = options?.onInvalid;
   const shouldRun = shouldRunAction(node, options?.ignoreValidators);
   try {
+    const actionDetail = {
+      ...detail,
+      submitEvent
+    };
     if (shouldRun) {
       node.submitState.selfSubmitting.set(true);
-      const errors = await untracked(() => action?.(field, detail));
+      const errors = await untracked(() => action?.(field, actionDetail));
       errors && setSubmissionErrors(node, errors);
       return !errors || isArray(errors) && errors.length === 0;
     } else {
-      untracked(() => onInvalid?.(field, detail));
+      untracked(() => onInvalid?.(field, actionDetail));
     }
     return false;
   } finally {

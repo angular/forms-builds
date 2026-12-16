@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.1+sha-5b16d21
+ * @license Angular v22.4.0-next.1+sha-0082419
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -984,6 +984,7 @@ interface FormSubmitOptions<TRootModel, TSubmittedModel> {
     action: (field: FieldTree<TRootModel & TSubmittedModel>, detail: {
         root: FieldTree<TRootModel>;
         submitted: FieldTree<TSubmittedModel>;
+        submitEvent?: SubmitEvent;
     }) => Promise<TreeValidationResult>;
     /**
      * Function to run when attempting to submit the form data but validation is failing.
@@ -997,6 +998,7 @@ interface FormSubmitOptions<TRootModel, TSubmittedModel> {
     onInvalid?: (field: FieldTree<TRootModel & TSubmittedModel>, detail: {
         root: FieldTree<TRootModel>;
         submitted: FieldTree<TSubmittedModel>;
+        submitEvent?: SubmitEvent;
     }) => void;
     /**
      * Whether to ignore any of the validators when submitting:
@@ -2106,8 +2108,8 @@ declare function applyWhenValue<TValue>(path: SchemaPath<TValue>, predicate: (va
  * @category submission
  * @publicApi 22.0
  */
-declare function submit<TModel>(form: FieldTree<TModel>, options?: NoInfer<FormSubmitOptions<unknown, TModel>>): Promise<boolean>;
-declare function submit<TModel>(form: FieldTree<TModel>, action: NoInfer<FormSubmitOptions<unknown, TModel>['action']>): Promise<boolean>;
+declare function submit<TModel>(form: FieldTree<TModel>, options?: NoInfer<FormSubmitOptions<unknown, TModel>>, submitEvent?: SubmitEvent): Promise<boolean>;
+declare function submit<TModel>(form: FieldTree<TModel>, action: NoInfer<FormSubmitOptions<unknown, TModel>['action']>, submitEvent?: SubmitEvent): Promise<boolean>;
 /**
  * Creates a `Schema` that adds logic rules to a form.
  * @param fn A **non-reactive** function that sets up reactive logic rules for the form.
