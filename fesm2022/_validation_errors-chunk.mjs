@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-98daba5
+ * @license Angular v22.4.0-next.2+sha-0a3281d
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -1389,16 +1389,36 @@ class FieldNode {
     if (own) return own;
     return this.structure.children().map(child => child.getBindingForFocus()).reduce(firstInDom, undefined);
   }
-  pendingSync = linkedSignal({
-    ...(ngDevMode ? {
-      debugName: "pendingSync"
-    } : {}),
-    source: () => this.value(),
-    computation: (_source, previous) => {
-      previous?.value?.abort();
+  hasPendingSync = signal(false, ...(ngDevMode ? [{
+    debugName: "hasPendingSync"
+  }] : []));
+  _pendingSync;
+  getPendingSync() {
+    return this._pendingSync ??= linkedSignal({
+      source: () => this.value(),
+      computation: (_source, previous) => {
+        previous?.value?.controller.abort();
+        return undefined;
+      }
+    });
+  }
+  clearPendingSync(abort) {
+    if (!untracked(this.hasPendingSync)) {
       return undefined;
     }
-  });
+    if (untracked(this.structure.isOrphaned)) {
+      this.hasPendingSync.set(false);
+      return undefined;
+    }
+    const pendingSync = this._pendingSync;
+    const pending = untracked(pendingSync);
+    pendingSync.set(undefined);
+    this.hasPendingSync.set(false);
+    if (abort && pending) {
+      pending.controller.abort();
+    }
+    return pending;
+  }
   get fieldTree() {
     return this.fieldProxy;
   }
@@ -1523,11 +1543,10 @@ class FieldNode {
     untracked(() => this._reset(value));
   }
   _reset(value) {
-    this.pendingSync()?.abort();
+    this.clearPendingSync(true);
     if (value !== undefined) {
       this.value.set(value);
     }
-    this.controlValue.rawSet(this.value());
     this.nodeState.markAsUntouched();
     this.nodeState.markAsPristine();
     for (const binding of this.formFieldBindings()) {
@@ -1553,51 +1572,84 @@ class FieldNode {
     }
   }
   controlValueSignal() {
-    const controlValue = linkedSignal(this.value);
-    controlValue.rawSet = controlValue.set;
-    controlValue.set = newValue => {
-      controlValue.rawSet(newValue);
-      this.markAsDirty();
-      this.debounceSync();
-    };
-    const rawUpdate = controlValue.update;
-    controlValue.update = updateFn => {
-      rawUpdate(updateFn);
-      this.markAsDirty();
-      this.debounceSync();
-    };
-    return controlValue;
-  }
-  sync() {
-    this.value.set(this.controlValue());
+    return linkedSignal(() => {
+      if (this.hasPendingSync()) {
+        const pending = this._pendingSync();
+        if (pending !== undefined) {
+          return pending.value;
+        }
+      }
+      return this.value();
+    }, {
+      set: newValue => {
+        if (untracked(this.structure.isOrphaned)) {
+          return;
+        }
+        this.markAsDirty();
+        this.debounceSync(newValue);
+      }
+    });
   }
   flushSync() {
-    const pending = this.pendingSync();
-    if (pending && !pending.signal.aborted) {
-      pending.abort();
-      this.sync();
+    if (untracked(this.structure.isOrphaned)) {
+      return;
+    }
+    const pending = this.clearPendingSync(false);
+    if (pending && !pending.controller.signal.aborted) {
+      try {
+        this.value.set(pending.value);
+      } finally {
+        pending.controller.abort();
+      }
     }
   }
-  async debounceSync() {
-    const debouncer = untracked(() => {
-      this.pendingSync()?.abort();
-      return this.nodeState.debouncer();
-    });
+  debounceSync(newValue) {
+    this.clearPendingSync(true);
+    const debouncer = untracked(this.nodeState.debouncer);
     if (debouncer) {
       const controller = new AbortController();
       const promise = debouncer(controller.signal);
       if (promise) {
-        this.pendingSync.set(controller);
-        await promise;
-        if (controller.signal.aborted) {
-          return;
-        }
+        this.awaitDebouncedSync(promise, controller, newValue);
+        return;
       }
     }
-    if (this.structure.isOrphaned()) {
+    if (untracked(this.structure.isOrphaned)) {
       return;
     }
-    this.sync();
+    this.value.set(newValue);
+  }
+  async awaitDebouncedSync(promise, controller, newValue) {
+    const pending = {
+      controller,
+      value: newValue
+    };
+    const pendingSync = this.getPendingSync();
+    pendingSync.set(pending);
+    this.hasPendingSync.set(true);
+    try {
+      await promise;
+    } catch (err) {
+      if (!untracked(this.structure.isOrphaned) && untracked(pendingSync) === pending) {
+        pendingSync.set(undefined);
+        this.hasPendingSync.set(false);
+      }
+      throw err;
+    }
+    if (untracked(this.structure.isOrphaned)) {
+      this.hasPendingSync.set(false);
+      return;
+    }
+    const current = untracked(pendingSync);
+    if (controller.signal.aborted || current !== pending) {
+      if (current === undefined) {
+        this.hasPendingSync.set(false);
+      }
+      return;
+    }
+    pendingSync.set(undefined);
+    this.hasPendingSync.set(false);
+    this.value.set(newValue);
   }
   static newRoot(fieldManager, value, pathNode, adapter) {
     return adapter.newRoot(fieldManager, value, pathNode, adapter);
