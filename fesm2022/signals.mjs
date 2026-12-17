@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.4+sha-e8f5cb7
+ * @license Angular v22.3.4+sha-d4ef3a0
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -985,8 +985,19 @@ function isValidatorObject(v) {
 }
 function cvaControlCreate(host, parent) {
   const bindings = createBindings();
+  let cvaChangeCount = 0;
+  const cvaChangeVersion = signal(0, ...(ngDevMode ? [{
+    debugName: "cvaChangeVersion"
+  }] : []));
+  let isWritingValue = false;
   parent.controlValueAccessor.registerOnChange(value => {
+    if (isWritingValue) {
+      parent.state().controlValue.set(value);
+      bindings['controlValue'] = untracked(parent.state().controlValue);
+      return;
+    }
     bindings['controlValue'] = value;
+    cvaChangeVersion.set(++cvaChangeCount);
     parent.state().controlValue.set(value);
   });
   parent.controlValueAccessor.registerOnTouched(() => parent.state().markAsTouched());
@@ -1019,14 +1030,25 @@ function cvaControlCreate(host, parent) {
     reset: () => {
       const value = parent.state().value();
       bindings['controlValue'] = value;
-      untracked(() => parent.controlValueAccessor.writeValue(value));
+      isWritingValue = true;
+      try {
+        untracked(() => parent.controlValueAccessor.writeValue(value));
+      } finally {
+        isWritingValue = false;
+      }
     }
   });
   return () => {
+    cvaChangeVersion();
     const fieldState = parent.state();
     const controlValue = fieldState.controlValue();
     if (bindingUpdated(bindings, 'controlValue', controlValue)) {
-      untracked(() => parent.controlValueAccessor.writeValue(controlValue));
+      isWritingValue = true;
+      try {
+        untracked(() => parent.controlValueAccessor.writeValue(controlValue));
+      } finally {
+        isWritingValue = false;
+      }
     }
     for (const name of CONTROL_BINDING_NAMES) {
       const value = readFieldStateBindingValue(fieldState, name);
@@ -1149,7 +1171,7 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
 class InputValidityMonitor {
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: InputValidityMonitor,
     deps: [],
@@ -1157,7 +1179,7 @@ class InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: InputValidityMonitor,
     providedIn: 'root',
@@ -1166,7 +1188,7 @@ class InputValidityMonitor {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.3.4+sha-e8f5cb7",
+  version: "22.3.4+sha-d4ef3a0",
   ngImport: i0,
   type: InputValidityMonitor,
   decorators: [{
@@ -1232,7 +1254,7 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: AnimationInputValidityMonitor,
     deps: null,
@@ -1240,14 +1262,14 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: AnimationInputValidityMonitor
   });
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.3.4+sha-e8f5cb7",
+  version: "22.3.4+sha-d4ef3a0",
   ngImport: i0,
   type: AnimationInputValidityMonitor,
   decorators: [{
@@ -1433,7 +1455,7 @@ class FormField {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: FormField,
     deps: [],
@@ -1441,7 +1463,7 @@ class FormField {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     type: FormField,
     isStandalone: true,
     selector: "[formField]",
@@ -1475,7 +1497,7 @@ class FormField {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.3.4+sha-e8f5cb7",
+  version: "22.3.4+sha-d4ef3a0",
   ngImport: i0,
   type: FormField,
   decorators: [{
@@ -1528,7 +1550,7 @@ class FormRoot {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     ngImport: i0,
     type: FormRoot,
     deps: [],
@@ -1536,7 +1558,7 @@ class FormRoot {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.3.4+sha-e8f5cb7",
+    version: "22.3.4+sha-d4ef3a0",
     type: FormRoot,
     isStandalone: true,
     selector: "form[formRoot]",
@@ -1562,7 +1584,7 @@ class FormRoot {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.3.4+sha-e8f5cb7",
+  version: "22.3.4+sha-d4ef3a0",
   ngImport: i0,
   type: FormRoot,
   decorators: [{
