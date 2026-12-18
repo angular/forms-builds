@@ -1,11 +1,11 @@
 /**
- * @license Angular v22.3.4+sha-42e63dc
+ * @license Angular v22.3.4+sha-91ccfbe
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
 
 import * as i0 from '@angular/core';
-import { Signal, Injector, InjectionToken, WritableSignal, Provider } from '@angular/core';
+import { Signal, InputSignal, Injector, InjectionToken, WritableSignal, Provider } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { StandardSchemaV1 } from '@standard-schema/spec';
 
@@ -346,7 +346,7 @@ declare class FormField<T> {
     /**
      * The field to bind to the underlying form control.
      */
-    readonly field: i0.InputSignal<Field<T>>;
+    readonly field: InputSignal<Field<T>>;
     /**
      * `FieldState` for the currently bound field.
      */
@@ -404,6 +404,10 @@ declare class FormField<T> {
      * custom control (`FormUiControl`) automatically registers that custom control as a binding.
      */
     registerAsBinding(bindingOptions?: FormFieldBindingOptions): void;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormField<any>, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormField<any>, "[formField]", ["formField"], { "field": { "alias": "formField"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
+}
+interface FormField<T> {
     /**
      * The presence of this symbol tells the template type-checker that this directive is a control
      * directive and should be type-checked as such. We don't use the `ɵngControlCreate` method below
@@ -411,8 +415,6 @@ declare class FormField<T> {
      * polluting the public API with the marker.
      */
     readonly [ɵNgFieldDirective]: true;
-    static ɵfac: i0.ɵɵFactoryDeclaration<FormField<any>, never>;
-    static ɵdir: i0.ɵɵDirectiveDeclaration<FormField<any>, "[formField]", ["formField"], { "field": { "alias": "formField"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
 }
 
 /**
