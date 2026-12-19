@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-4854ad4
+ * @license Angular v22.4.0-next.2+sha-e78f945
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -822,7 +822,7 @@ declare function transformedValue<TValue, TRaw>(value: ModelSignal<TValue>, opti
  * @publicApi 22.0
  */
 declare class FormRoot<T> {
-    readonly fieldTree: i0.InputSignal<FieldTree<T>>;
+    readonly fieldTree: InputSignal<FieldTree<T>>;
     protected onSubmit(event: SubmitEvent): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<FormRoot<any>, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FormRoot<any>, "form[formRoot]", never, { "fieldTree": { "alias": "formRoot"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
