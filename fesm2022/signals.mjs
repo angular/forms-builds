@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-ae3ba15
+ * @license Angular v22.4.0-next.2+sha-65ae6e0
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -1175,7 +1175,7 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
 class InputValidityMonitor {
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: InputValidityMonitor,
     deps: [],
@@ -1183,7 +1183,7 @@ class InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: InputValidityMonitor,
     providedIn: 'root',
@@ -1192,7 +1192,7 @@ class InputValidityMonitor {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-ae3ba15",
+  version: "22.4.0-next.2+sha-65ae6e0",
   ngImport: i0,
   type: InputValidityMonitor,
   decorators: [{
@@ -1258,7 +1258,7 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: AnimationInputValidityMonitor,
     deps: null,
@@ -1266,14 +1266,14 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: AnimationInputValidityMonitor
   });
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-ae3ba15",
+  version: "22.4.0-next.2+sha-65ae6e0",
   ngImport: i0,
   type: AnimationInputValidityMonitor,
   decorators: [{
@@ -1458,7 +1458,7 @@ class FormField {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: FormField,
     deps: [],
@@ -1466,7 +1466,7 @@ class FormField {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     type: FormField,
     isStandalone: true,
     selector: "[formField]",
@@ -1500,7 +1500,7 @@ class FormField {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-ae3ba15",
+  version: "22.4.0-next.2+sha-65ae6e0",
   ngImport: i0,
   type: FormField,
   decorators: [{
@@ -1553,7 +1553,7 @@ class FormRoot {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     ngImport: i0,
     type: FormRoot,
     deps: [],
@@ -1561,7 +1561,7 @@ class FormRoot {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.2+sha-ae3ba15",
+    version: "22.4.0-next.2+sha-65ae6e0",
     type: FormRoot,
     isStandalone: true,
     selector: "form[formRoot]",
@@ -1587,7 +1587,7 @@ class FormRoot {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-ae3ba15",
+  version: "22.4.0-next.2+sha-65ae6e0",
   ngImport: i0,
   type: FormRoot,
   decorators: [{
@@ -1658,7 +1658,7 @@ async function initWebMcpForm(formTree, options, injector) {
       debugging: false
     },
     execute: async args => {
-      node.value.set(args);
+      node.value.set(overlayValue(node.value(), args));
       const success = await submit(formTree);
       if (success) {
         return {
@@ -1677,7 +1677,25 @@ async function initWebMcpForm(formTree, options, injector) {
     }
   }, injector);
 }
-function inferSchemaFromFieldNode(node) {
+function overlayValue(current, incoming) {
+  if (!isPlainObject(current) || !isPlainObject(incoming)) return incoming;
+  const entries = [];
+  for (const [key, value] of Object.entries(incoming)) {
+    if (value === undefined) continue;
+    const currentValue = Object.hasOwn(current, key) ? current[key] : undefined;
+    entries.push([key, overlayValue(currentValue, value)]);
+  }
+  return {
+    ...current,
+    ...Object.fromEntries(entries)
+  };
+}
+function isPlainObject(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+function inferSchemaFromFieldNode(node, inArray = false) {
   const value = node.value();
   if (typeof value === 'string') return {
     type: 'string'
@@ -1693,7 +1711,7 @@ function inferSchemaFromFieldNode(node) {
     if (value.length === 0) return undefined;
     const firstChild = node.structure.getChild('0');
     if (!firstChild) return undefined;
-    const itemSchema = inferSchemaFromFieldNode(firstChild);
+    const itemSchema = inferSchemaFromFieldNode(firstChild, true);
     if (!itemSchema) return undefined;
     return {
       type: 'array',
@@ -1706,10 +1724,10 @@ function inferSchemaFromFieldNode(node) {
     const children = node.structure.children();
     for (const child of children) {
       const key = child.keyInParent();
-      const childSchema = inferSchemaFromFieldNode(child);
+      const childSchema = inferSchemaFromFieldNode(child, inArray);
       if (!childSchema) return undefined;
       properties[key] = childSchema;
-      if (child.required()) required.push(key.toString());
+      if (inArray || child.required()) required.push(key.toString());
     }
     return {
       type: 'object',
