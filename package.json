@@ -1,6 +1,6 @@
 {
   "name": "@angular/forms",
-  "version": "22.3.4+sha-91ccfbe",
+  "version": "22.3.4+sha-146cf88",
   "description": "Angular - directives and services for creating forms",
   "author": "angular",
   "license": "MIT",
@@ -14,9 +14,9 @@
   },
   "sideEffects": false,
   "peerDependencies": {
-    "@angular/common": "22.3.4+sha-91ccfbe",
-    "@angular/core": "22.3.4+sha-91ccfbe",
-    "@angular/platform-browser": "22.3.4+sha-91ccfbe",
+    "@angular/common": "22.3.4+sha-146cf88",
+    "@angular/core": "22.3.4+sha-146cf88",
+    "@angular/platform-browser": "22.3.4+sha-146cf88",
     "rxjs": "^6.5.3 || ^7.4.0"
   },
   "repository": {
