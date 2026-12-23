@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.3.4+sha-6bcdb28
+ * @license Angular v22.3.4+sha-c81d33d
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -1127,7 +1127,7 @@ class FieldNodeStructure {
         if (identityInParent === undefined) {
           throw new _RuntimeError(-1902, ngDevMode && `Orphan field, looking for property '${initialKeyInParent}' of ${getDebugName(parent)}`);
         } else {
-          throw new _RuntimeError(1904, ngDevMode && `Orphan field, can't find element in array ${getDebugName(parent)}`);
+          throw new _RuntimeError(-1904, ngDevMode && `Orphan field, can't find element in array ${getDebugName(parent)}`);
         }
       }
       return key;
