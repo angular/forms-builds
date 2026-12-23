@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-1dea90b
+ * @license Angular v22.4.0-next.2+sha-d9a783e
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -367,11 +367,13 @@ type MapToErrorsFn<TValue, TResult, TPathKind extends PathKind = PathKind.Root> 
 interface AsyncValidatorOptions<TValue, TParams, TResult, TPathKind extends PathKind = PathKind.Root> {
     /**
      * A function that receives the field context and returns the params for the resource.
+     * Returning `undefined` indicates that the resource should not be run for the current state
+     * (the forms system will report the params as `undefined` to the factory's resource).
      *
      * @param ctx The field context for the field being validated.
-     * @returns The params for the resource.
+     * @returns The params for the resource, or `undefined` to skip running the resource.
      */
-    readonly params: (ctx: FieldContext<TValue, TPathKind>) => TParams;
+    readonly params: (ctx: FieldContext<TValue, TPathKind>) => TParams | undefined;
     /**
      * Duration in milliseconds to wait before triggering the async operation, or a function that
      * returns a promise that resolves when the update should proceed.
