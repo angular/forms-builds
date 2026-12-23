@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-04573c9
+ * @license Angular v22.4.0-next.2+sha-eaf2a92
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -974,8 +974,8 @@ interface FormSubmitOptions<TRootModel, TSubmittedModel> {
      * @param field The contextually relevant field for this action function (the root field when
      *   specified during form creation, and the submitted field when specified as part of the
      *   `submit()` call)
-     * @param detail An object containing the root field of the submitted form as well as the
-     *   submitted field itself
+     * @param detail An object containing the root field of the submitted form, the submitted field
+     *   itself, and the `SubmitEvent` that triggered the submission, if any
      */
     action: (field: FieldTree<TRootModel & TSubmittedModel>, detail: {
         root: FieldTree<TRootModel>;
@@ -988,8 +988,8 @@ interface FormSubmitOptions<TRootModel, TSubmittedModel> {
      * @param field The contextually relevant field for this onInvalid function (the root field when
      *   specified during form creation, and the submitted field when specified as part of the
      *   `submit()` call)
-     * @param detail An object containing the root field of the submitted form as well as the
-     *   submitted field itself
+     * @param detail An object containing the root field of the submitted form, the submitted field
+     *   itself, and the `SubmitEvent` that triggered the submission, if any
      */
     onInvalid?: (field: FieldTree<TRootModel & TSubmittedModel>, detail: {
         root: FieldTree<TRootModel>;
@@ -2086,7 +2086,7 @@ declare function applyWhenValue<TValue>(path: SchemaPath<TValue>, predicate: (va
  * }
  *
  * const registrationForm = form(signal({username: 'god', password: ''}));
- * submit(registrationForm, {
+ * await submit(registrationForm, {
  *   action: async (f) => {
  *     return registerNewUser(registrationForm);
  *   }
@@ -2096,6 +2096,8 @@ declare function applyWhenValue<TValue>(path: SchemaPath<TValue>, predicate: (va
  *
  * @param form The field to submit.
  * @param options Options for the submission.
+ * @param submitEvent The DOM `submit` event that triggered the submission, if any. It is passed
+ *   to the `action` and `onInvalid` callbacks as `detail.submitEvent`.
  * @returns Whether the submission was successful.
  * @template TModel The data type of the field being submitted.
  *
