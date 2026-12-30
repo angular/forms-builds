@@ -1,11 +1,11 @@
 /**
- * @license Angular v22.4.0-next.2+sha-219dac6
+ * @license Angular v22.4.0-next.2+sha-cc84d0d
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
 
 import * as i0 from '@angular/core';
-import { InjectionToken, debounced, computed, ɵchain as _chain, resource, ɵisPromise as _isPromise, linkedSignal, inject, ɵRuntimeError as _RuntimeError, ɵformatRuntimeError as _formatRuntimeError, untracked, signal, CSP_NONCE, Injectable, forwardRef, input, Renderer2, DestroyRef, Injector, ElementRef, afterRenderEffect, effect, Directive, makeEnvironmentProviders, declareExperimentalWebMcpTool } from '@angular/core';
+import { InjectionToken, debounced, computed, ɵchain as _chain, resource, ɵisPromise as _isPromise, linkedSignal, inject, untracked, ɵRuntimeError as _RuntimeError, ɵformatRuntimeError as _formatRuntimeError, signal, CSP_NONCE, Injectable, forwardRef, input, Renderer2, DestroyRef, Injector, ElementRef, afterRenderEffect, effect, Directive, makeEnvironmentProviders, declareExperimentalWebMcpTool } from '@angular/core';
 import { ɵFORM_CONTROL_INTEGRATION as _FORM_CONTROL_INTEGRATION, Validators, ɵsetNativeDomProperty as _setNativeDomProperty, NG_VALIDATORS, ɵisNativeFormElement as _isNativeFormElement, ɵisTextualFormElement as _isTextualFormElement, NG_VALUE_ACCESSOR, ɵselectValueAccessor as _selectValueAccessor, ɵelementAcceptsMinMax as _elementAcceptsMinMax, NgControl } from '@angular/forms';
 import { FIELD_TREE, assertPathIsCurrent, FieldPathNode, addDefaultField, createMetadataKey, metadata, MAX_NUMBER, MAX, MAX_DATE, MAX_LENGTH, MIN_NUMBER, MIN, MIN_DATE, MIN_LENGTH, PATTERN, REQUIRED, createManagedMetadataKey, IS_ASYNC_VALIDATION_RESOURCE, DEBOUNCER, shallowArrayEquals, signalErrorsToValidationErrors, reactiveErrorsToSignalErrors, submit, REGISTER_WEBMCP_FORM } from './_validation_errors-chunk.mjs';
 export { MetadataKey, MetadataReducer, apply, applyEach, applyWhen, applyWhenValue, createLimitSelectionKey, form, schema } from './_validation_errors-chunk.mjs';
@@ -710,7 +710,7 @@ function transformedValue(value, options) {
     originalSet(newRawValue);
   };
   result.update = updateFn => {
-    result.set(updateFn(rawValue()));
+    result.set(updateFn(untracked(rawValue)));
   };
   return result;
 }
@@ -1141,9 +1141,6 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
     nativeEl.removeEventListener('input', onInput);
     nativeEl.removeEventListener('blur', onBlur);
   });
-  if (isInput(input) && inputRequiresValidityTracking(input)) {
-    validityMonitor.watchValidity(parent.destroyRef, input, () => parser.setRawValue(undefined));
-  }
   parent.registerAsBinding();
   if (isSelect(input)) {
     observeSelectMutations(input, () => {
@@ -1172,6 +1169,9 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
     if (controlValueChanged || radioValueChanged) {
       setNativeControlValue(input, controlValue);
     }
+    if (!updateMode && isInput(input) && inputRequiresValidityTracking(input)) {
+      validityMonitor.watchValidity(parent.destroyRef, input, () => parser.setRawValue(undefined));
+    }
     updateMode = true;
   };
 }
@@ -1179,7 +1179,7 @@ function nativeControlCreate(host, parent, parseErrorsSource, validityMonitor) {
 class InputValidityMonitor {
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: InputValidityMonitor,
     deps: [],
@@ -1187,7 +1187,7 @@ class InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: InputValidityMonitor,
     providedIn: 'root',
@@ -1196,7 +1196,7 @@ class InputValidityMonitor {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-219dac6",
+  version: "22.4.0-next.2+sha-cc84d0d",
   ngImport: i0,
   type: InputValidityMonitor,
   decorators: [{
@@ -1217,7 +1217,7 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
     if (typeof ngServerMode !== 'undefined' && ngServerMode) {
       return;
     }
-    const rootNode = element.getRootNode();
+    const rootNode = this.getStyleRoot(element);
     if (!this.injectedStyles.has(rootNode)) {
       this.injectedStyles.set(rootNode, this.createAnimationStyle(rootNode));
     }
@@ -1234,6 +1234,13 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   }
   isBadInput(element) {
     return element.validity?.badInput ?? false;
+  }
+  getStyleRoot(element) {
+    const rootNode = element.getRootNode();
+    if (rootNode.nodeType === 9 || typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot) {
+      return rootNode;
+    }
+    return this.document;
   }
   createAnimationStyle(rootNode) {
     const element = this.document.createElement('style');
@@ -1262,7 +1269,7 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: AnimationInputValidityMonitor,
     deps: null,
@@ -1270,14 +1277,14 @@ class AnimationInputValidityMonitor extends InputValidityMonitor {
   });
   static ɵprov = i0.ɵɵngDeclareInjectable({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: AnimationInputValidityMonitor
   });
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-219dac6",
+  version: "22.4.0-next.2+sha-cc84d0d",
   ngImport: i0,
   type: AnimationInputValidityMonitor,
   decorators: [{
@@ -1462,7 +1469,7 @@ class FormField {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: FormField,
     deps: [],
@@ -1470,7 +1477,7 @@ class FormField {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     type: FormField,
     isStandalone: true,
     selector: "[formField]",
@@ -1504,7 +1511,7 @@ class FormField {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-219dac6",
+  version: "22.4.0-next.2+sha-cc84d0d",
   ngImport: i0,
   type: FormField,
   decorators: [{
@@ -1557,7 +1564,7 @@ class FormRoot {
   }
   static ɵfac = i0.ɵɵngDeclareFactory({
     minVersion: "12.0.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     ngImport: i0,
     type: FormRoot,
     deps: [],
@@ -1565,7 +1572,7 @@ class FormRoot {
   });
   static ɵdir = i0.ɵɵngDeclareDirective({
     minVersion: "17.1.0",
-    version: "22.4.0-next.2+sha-219dac6",
+    version: "22.4.0-next.2+sha-cc84d0d",
     type: FormRoot,
     isStandalone: true,
     selector: "form[formRoot]",
@@ -1591,7 +1598,7 @@ class FormRoot {
 }
 i0.ɵɵngDeclareClassMetadata({
   minVersion: "12.0.0",
-  version: "22.4.0-next.2+sha-219dac6",
+  version: "22.4.0-next.2+sha-cc84d0d",
   ngImport: i0,
   type: FormRoot,
   decorators: [{

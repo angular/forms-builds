@@ -1,5 +1,5 @@
 /**
- * @license Angular v22.4.0-next.2+sha-219dac6
+ * @license Angular v22.4.0-next.2+sha-cc84d0d
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -116,10 +116,10 @@ function getControlValueSignal(options) {
     });
   });
   value.set = value => {
-    options.control().setValue(value);
+    untracked(options.control).setValue(value);
   };
   value.update = fn => {
-    value.set(fn(value()));
+    value.set(fn(untracked(value)));
   };
   return value;
 }
